@@ -11,13 +11,7 @@ per-stage drawings). The tables below show by how much.
 
 ## Method
 
-All figures were measured with TeX Live 2025 and tikz-flora `60a153d`, the
-engine pin of the theme at the time, except the `reuse` columns of the
-adaptive and `reuse` tables. Those were measured again with tikz-flora
-`39cfd26` (measured on `5c6a5a3`, whose tree it shares), the pin with which
-each reused page carries its own running-head mark, painted over the shared
-drawing. The machine was shared, so times carry
-some noise; file sizes do not depend on load.
+All figures were measured with TeX Live 2025 and tikz-flora `60a153d`, the engine pin of the theme at the time, with two exceptions. The `reuse` columns of the adaptive and `reuse` tables were measured again with tikz-flora `39cfd26` (measured on `5c6a5a3`, whose tree it shares), the pin with which each reused page carries its own running-head mark, painted over the shared drawing. The pattern column was measured again with `4f00ddb`, which sizes a pattern's cells to its field. The machine was shared, so times carry some noise; file sizes do not depend on load.
 
 **Warm and cold.** A cold build starts from an empty output directory. A warm
 build is a second full `latexmk` compile of the unchanged document with the
@@ -39,10 +33,7 @@ a warm adaptive build is much closer to a warm `reuse` build than a cold one.
   variant. Timed variants use the defaults of 8 seconds and 20 fps, and
   raster samples are 144 dpi.
 
-**Each figure is a range** over two passes of the builds. The 1-minute load
-average at the start of the builds was 3.3-26.7 (5.1-26.7 for the pattern
-table, 4.9-14.5 for the remeasured `reuse` columns), even with the other
-heavy jobs paused.
+**Each figure is a range** over two passes of the builds, three for the pattern column. The 1-minute load average at the start of the builds was 3.3-26.7 (4.9-14.5 for the remeasured `reuse` columns, 5.3-11.2 for the pattern column), even with the other heavy jobs paused. Pattern passes that started under a load above 50 were discarded.
 
 ## Build times: adaptive and `reuse`
 
@@ -79,9 +70,11 @@ size:
 
 | Deck | Flora | `pattern=asanoha` |
 |---|---:|---:|
-| Title and 10 frames of two overlays, 21 pages | 14.3-16.2 s, 21.5 MB | 4.4-4.5 s, 0.18 MB |
-| Title and 40 one-overlay frames, 41 pages | 36.6-42.3 s, 62.0 MB | 5.6 s, 0.65 MB |
-| Title and 30 frames of three overlays, 6 section pages, 97 pages | 76.1-89.9 s, 57.0 MB | 29.9-35.8 s, 0.72 MB |
+| Title and 10 frames of two overlays, 21 pages | 14.3-16.2 s, 21.5 MB | 5.7-8.0 s, 0.38 MB |
+| Title and 40 one-overlay frames, 41 pages | 36.6-42.3 s, 62.0 MB | 8.9-13.5 s, 1.46 MB |
+| Title and 30 frames of three overlays, 6 section pages, 97 pages | 76.1-89.9 s, 57.0 MB | 36.5-46.7 s, 1.39 MB |
+
+The engine sizes a pattern's cells to the field they stand in, so a slide holds more and smaller cells than it did up to the pin `39cfd26`: about twice the strokes on a page of the 21-page deck. Built in turn with that pin, under the same load, the three pattern decks took 4.8-5.9 s, 6.3-8.7 s and 28.2-34.6 s cold, and their files were about half the size. Warm builds took about as long with either pin. A `scale` above 1 gives larger and fewer cells.
 
 ## File size
 
@@ -171,6 +164,8 @@ the load before and after. Peak memory comes from `/usr/bin/time -l`, so the
 tool needs macOS. Rows are appended to `build/reuse-benchmark/results.jsonl`
 and printed as JSON; compare passes by running a config twice under different
 labels.
+
+To compare two engine pins, export the theme at each pin with `git archive` as well, since the theme refuses an engine older than its pin, and run the tool from each export with `TIKZFLORA` set to its engine. Alternate the two sides deck by deck, so that both meet the same load, and compare the `user` field (CPU time) beside `wall`: it varies less with the load.
 
 ### File sizes
 
