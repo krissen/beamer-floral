@@ -72,6 +72,8 @@ jobs:
             test/stage-onlytext.tex
             test/stage-reuse.tex
             test/stage-pattern.tex
+            test/page-frame.tex
+            test/page-frame-stock.tex
             test/patterns.tex
             docs/src/tour.tex
             docs/src/showcase.tex
@@ -115,6 +117,7 @@ jobs:
             python3 test/check_stage.py stage-43.log stage-43.pdf
             python3 test/check_stage.py stage-onlytext.log stage-onlytext.pdf
             python3 test/check_stage_pattern.py stage-pattern.pdf
+            python3 test/check_page_frame.py page-frame.pdf page-frame.log page-frame-stock.log
             texlua test/check_boxes.lua frametitle-wrap.log
             texlua test/check_boxes.lua headline.log
             texlua test/check_boxes.lua ornament-settings.log

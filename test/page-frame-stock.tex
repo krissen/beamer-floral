@@ -1,0 +1,13 @@
+% The page frame in another theme: the theme's own footline lies in the band,
+% and the log says so. On frame 2 the text block is moved into the band's
+% place, so the band is narrowed; the log says that on every compile, also
+% when the page comes from the cache. test/check_page_frame.py reads both.
+\documentclass[aspectratio=169]{beamer}
+\usetheme{Madrid}
+\usepackage{beamer-floral}
+\florasetup{seed=3, layout=perimeter, pattern=asanoha}
+\begin{document}
+\begin{frame}{One}Text.\end{frame}
+\floratextblockx{25.6pt}{409.7pt}
+\begin{frame}{Two}Text.\end{frame}
+\end{document}

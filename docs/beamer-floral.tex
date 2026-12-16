@@ -164,8 +164,7 @@ changes both).
     \texttt{0.39\textbackslash paperwidth} \\
   \texttt{stage margin} & a positive length, default \texttt{12mm} \\
   \texttt{perimeterwidth} & 4 to 40 (mm), default 12: the band of
-    \texttt{layout=perimeter}, which needs margins on all four sides and is
-    not drawn with the default ones \\
+    \texttt{layout=perimeter} \\
   \texttt{perimeterflora} & \texttt{vine} (default), \texttt{pinwheel},
     \texttt{corners} \\
   \texttt{perimeterdensity} & \texttt{dense} (default), \texttt{open},
@@ -304,6 +303,23 @@ frames keep \texttt{columns} inside the text block, as the class option
 \texttt{onlytextwidth} does; the frames after them keep the document's own
 setting, and an explicit \verb|[totalwidth=...]| still wins. With
 \texttt{reuse}, a staged frame has its own shared drawing.
+
+\section{The page frame}
+
+\texttt{layout=perimeter} draws a band round the whole slide, equally wide on all four sides, of flora or of a pattern:
+
+\begin{lstlisting}[language={[LaTeX]TeX}]
+\florasetup{layout=perimeter}                        % the whole document
+\florasetup{layout=perimeter, pattern=asanoha}       % in a pattern
+\florathisframe{layout=perimeter, perimeterwidth=8}  % this frame only
+\florathisframe{layout=surround}                     % this frame without it
+\end{lstlisting}
+
+\texttt{perimeterwidth} is the band's width in mm. The text margins on a framed page are that width and 4\,mm on every side, in place of the document's own; the next page without the band has those back. The running head of the Floral theme moves inside the frame, and the running-head mark is left out.
+
+Title and section pages get the band too when the whole document has it, unless the frame sets its own \texttt{layout}. \texttt{stage} goes before the page frame on a page that has both. In themes other than Floral a headline or a footline lies in the band, and the package warns about it.
+
+A frame of flora is several times heavier than an ordinary page. \texttt{reuse=all} shares one drawing between pages of the same kind, and a pattern stays small.
 
 \section{Patterns}
 

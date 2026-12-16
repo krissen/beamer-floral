@@ -1,0 +1,51 @@
+% The page frame (layout=perimeter): the theme gives a framed page the same
+% margin on all four sides and puts the headline inside the band.
+% test/check_page_frame.py checks the band's width on each side and the words'
+% places in the PDF against its table of the pages. Most pages use a pattern,
+% which is cheaper to draw than flora.
+\documentclass[aspectratio=169]{beamer}
+\usetheme{floral}
+\florasetup{seed=3, layout=perimeter, pattern=asanoha}
+\setbeamertemplate{section page}[floral]
+\AtBeginSection[]{\begin{frame}[plain]\sectionpage\end{frame}}
+\title{Framed}\author{beamer-floral}\date{}
+\newcommand\richcontent{%
+  \begin{columns}[T]\column{.5\textwidth}Left column with a few words.\column{.5\textwidth}Right column with a few more words.\end{columns}
+  \begin{itemize}\item An item whose text runs on until it has to wrap at the right margin of the page inside its frame.\end{itemize}}
+\begin{document}
+% 1 the title page has the frame of the document
+\begin{frame}[plain]\titlepage\end{frame}
+% 2 section page, 3 content
+\section{First}
+\florathisframe{pattern=none}
+\begin{frame}{Flora}\richcontent\end{frame}
+% 4 without a title
+\begin{frame}\richcontent\end{frame}
+% 5 a pattern with whole rows, 6 one that dissolves toward the text
+\begin{frame}{Pattern}\richcontent\end{frame}
+\florathisframe{edge=dissolve}
+\begin{frame}{Dissolved}\richcontent\end{frame}
+% 7 a width for one frame
+\florathisframe{perimeterwidth=8}
+\begin{frame}{Narrow}\richcontent\end{frame}
+% 8 a plain frame, top-aligned: its text starts inside the band
+\begin{frame}[plain,t]\richcontent\end{frame}
+% 9, 10 overlays
+\begin{frame}{Overlays}First\pause\par Second\end{frame}
+% 11 a frame with its own layout has the document's margins and head back
+\florathisframe{layout=surround, pattern=none}
+\begin{frame}{Unframed}\richcontent\end{frame}
+% 12 a title page with its own layout
+\florathisframe{layout=left, pattern=none}
+\begin{frame}[plain]\titlepage\end{frame}
+% 13 the stage goes before the frame
+\florathisframe{stage=right, pattern=none}
+\begin{frame}{Stage}Text beside the stage.\end{frame}
+% 14 the frame again
+\begin{frame}{Framed again}\richcontent\end{frame}
+\florasetup{layout=surround}
+% 15 the document without a frame, 16 a frame for one page
+\begin{frame}{Frame off}\richcontent\end{frame}
+\florathisframe{layout=perimeter}
+\begin{frame}{One framed page}\richcontent\end{frame}
+\end{document}

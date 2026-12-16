@@ -134,11 +134,13 @@
 % The title block is centred in the text block; the flora eats into its left
 % side, so shift it right by half the offset and keep the right edge fixed.
 \newcommand\floratitleoffset{1.8cm}
+% In a page frame nothing stands beside the title.
+\newcommand\floral@titleoffset{\iffloralframed 0pt\else\floratitleoffset\fi}
 \setbeamertemplate{title page}{%
   \global\floraltitlepageflag=1\relax
   \vfill
-  \hspace*{\floratitleoffset}%
-  \begin{minipage}{\dimexpr\textwidth-\floratitleoffset\relax}%
+  \hspace*{\floral@titleoffset}%
+  \begin{minipage}{\dimexpr\textwidth-\floral@titleoffset\relax}%
     \centering
     {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}%
     \ifx\insertsubtitle\@empty\else
@@ -169,8 +171,8 @@
 \defbeamertemplate{section page}{floral}{%
   \global\floralsectionpageflag=1\relax
   \vfill
-  \hspace*{\floratitleoffset}%
-  \begin{minipage}{\dimexpr\textwidth-\floratitleoffset\relax}%
+  \hspace*{\floral@titleoffset}%
+  \begin{minipage}{\dimexpr\textwidth-\floral@titleoffset\relax}%
     \centering
     {\usebeamerfont{floral section title}\usebeamercolor[fg]{section title}\insertsection\par}%
     \floraldivider
@@ -180,11 +182,23 @@
 
 % A light navigation line: section names and frame dots, no background.
 \setbeamercolor{section in head/foot}{fg=floradark}
+% On a framed page (layout=perimeter) it runs inside the frame, as wide as
+% the text.
 \setbeamertemplate{headline}{%
-  \begin{beamercolorbox}[wd=\paperwidth,ht=2.5ex,dp=3.5ex,
-    leftskip=.3cm,rightskip=.3cm plus1fil]{section in head/foot}%
+  \iffloralframed
+    \global\floral@headinsidetrue
+    \kern\floral@frameside
+    \hbox{\kern\floral@frameside
+      \floral@navigation{\dimexpr\paperwidth-2\floral@frameside\relax}{0pt}}%
+  \else
+    \floral@navigation{\paperwidth}{.3cm}%
+  \fi
+}
+\newcommand\floral@navigation[2]{%
+  \begin{beamercolorbox}[wd=#1,ht=2.5ex,dp=3.5ex,
+    leftskip=#2,rightskip=#2 plus1fil]{section in head/foot}%
     \usebeamerfont{section in head/foot}%
-    \insertnavigation{\dimexpr\paperwidth-.6cm\relax}%
+    \insertnavigation{\dimexpr#1-#2-#2\relax}%
   \end{beamercolorbox}%
 }
 
