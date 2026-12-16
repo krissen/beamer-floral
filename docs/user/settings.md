@@ -104,7 +104,7 @@ The engine has eleven layouts, set with `layout`:
   `\begin{floratitle} ... \end{floratitle}`; without it the first block
   of lines is crowned.
 - `surround`: a wreath round the text block, for title pages and contents.
-- `perimeter`: a band round the paper's edge, equally wide on all four sides, of flora or of a [pattern](patterns.md). `perimeterwidth` sets its width. The whole band narrows to what the narrowest margin holds: a pattern needs at least 4 mm and flora 6 mm. The theme does not make room for it yet. Its text block reaches the foot of the slide, so with the default margins **nothing is drawn**. The engine warns about it only in the pass that draws the page. Later passes take the page from the cache and overwrite the log, so after `latexmk` the only trace is `flora: 0 painted objects`. The band needs a headline and a footline of empty space, and side margins to match.
+- `perimeter`: a band round the paper's edge, equally wide on all four sides, of flora or of a [pattern](patterns.md). See [The page frame](layout.md#the-page-frame).
 - `flank`: a plant up each side of the page's contents, their roots
   meeting at the foot round a crest.
 - `wreath`: an open oval garland round the title, tied at its foot.
