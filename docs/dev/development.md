@@ -66,7 +66,7 @@ test/smoke.tex`. The manual builds the same way locally, from `docs/` with
 "`<commit>` or later" requirement in the sources and documents names that
 commit. `test/engine-pin.py` fails on a requirement that names another
 commit, and when the number of requirements per file changes, so a moved pin
-updates `engine-ref.txt` and all of them in one commit. Measured figures in
+updates `engine-ref.txt` and all of them in one commit. Before the pin moves, `tools/compare_engines.py` shows which pages it changes. Measured figures in
 `docs/dev/performance.md` state the engine they were measured with.
 
 ## Tools
@@ -79,6 +79,7 @@ for maintenance and measurement.
 |---|---|
 | `build_animation.py` | Builds a document with raster or GIF playback; runs `render_animation.lua` for the missing samples |
 | `render_animation.lua` | Internal worker of the builder: exports only the missing raster samples and lists the GIFs |
+| `compare_engines.py` | Builds documents with two engine revisions and compares the PDFs' bytes and every page's pixels; `--expect-same` fails on a difference |
 | `check_growth_pdf.py` | Checks the PDF resource structure and runs the emitted animation clock |
 | `check_gif_pdf.py` | Checks a PDF built with GIF playback (`--pages`, `--mode embedded` or `external`, `--reserved`); needs qpdf and Pillow |
 | `check_growth_acrobat.applescript` | Opens a PDF in desktop Acrobat Reader to check playback progress and stopping (`osascript`) |

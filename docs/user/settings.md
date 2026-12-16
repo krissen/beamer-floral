@@ -47,13 +47,13 @@ playback (see [Growing flora](growth.md)).
 
 | Key | Values |
 |---|---|
-| `layout` | `left`, `right`, `centered`, `split`, `title`, `surround`, `flank`, `wreath`, `bouquet`, `scrollwork` (see [Layouts](#layouts)) |
+| `layout` | `left`, `right`, `centered`, `split`, `title`, `surround`, `perimeter`, `flank`, `wreath`, `bouquet`, `scrollwork` (see [Layouts](#layouts)) |
 | `header` | `body`, `margin` |
 | `seed` | a number, or `random` |
 | `density` | `0`–`10` |
 | `mix` | `{leaves=3, leaflets=2, ...}` |
 | `visitors` | weight for bees, butterflies, birds, snails |
-| `colourway` | `spring`, `summer`, `autumn`, `winter`, `ember`, `plum`, `rose`, `original` |
+| `colourway` | `spring`, `summer`, `autumn`, `winter`, `ember`, `plum`, `rose`, `original`, `tsuki-mi`, `usu-zumi` |
 | `palette` | `{hero=gold, blooms=blue, ...}` |
 | `spin` | re-pick random inks |
 | `ornaments` | `{moon=2, night=0, ...}` |
@@ -67,7 +67,10 @@ playback (see [Growing flora](growth.md)).
 | `stage` | `off` (default), `right`, `left` |
 | `stage width` | a positive length, default `0.39\paperwidth` |
 | `stage margin` | a positive length, default `12mm` |
-| `pattern`, `edge`, `hero`, `outer`, `scale` | experimental; see [Patterns](patterns.md) |
+| `perimeterwidth` | `4`–`40` (mm), default `12`: the band of `layout=perimeter` |
+| `perimeterflora` | `vine` (default), `pinwheel`, `corners` |
+| `perimeterdensity` | `dense` (default), `open`, `sparse` |
+| `pattern` and the keys that go with it | see [Patterns](patterns.md) |
 
 `stage width` and `stage margin` take a number with one of the units `pt`,
 `mm`, `cm`, `in`, `bp`, `pc`, `dd`, `cc`, `ex` or `em`, or a multiple of
@@ -89,7 +92,7 @@ edo-murasaki for green. A stock theme keeps its own block colours.
 
 ## Layouts
 
-The engine has ten layouts, set with `layout`:
+The engine has eleven layouts, set with `layout`:
 
 - `left`: the left margin (the default of the engine; this package starts
   with `surround`).
@@ -101,6 +104,7 @@ The engine has ten layouts, set with `layout`:
   `\begin{floratitle} ... \end{floratitle}`; without it the first block
   of lines is crowned.
 - `surround`: a wreath round the text block, for title pages and contents.
+- `perimeter`: a band round the paper's edge, equally wide on all four sides, of flora or of a [pattern](patterns.md). `perimeterwidth` sets its width. The whole band narrows to what the narrowest margin holds: a pattern needs at least 4 mm and flora 6 mm. The theme does not make room for it yet. Its text block reaches the foot of the slide, so with the default margins **nothing is drawn**. The engine warns about it only in the pass that draws the page. Later passes take the page from the cache and overwrite the log, so after `latexmk` the only trace is `flora: 0 painted objects`. The band needs a headline and a footline of empty space, and side margins to match.
 - `flank`: a plant up each side of the page's contents, their roots
   meeting at the foot round a crest.
 - `wreath`: an open oval garland round the title, tied at its foot.
