@@ -11,7 +11,8 @@ the engine pin moves. Both engines should be frozen copies:
 
 Prints one line per document and writes OUTDIR/results.json; the builds stay
 in OUTDIR/<old|new>/<document>/. The exit code is 1 when a build fails, and
-with --expect-same also when a page differs. Needs latexmk, qpdf, pdftoppm.
+with --expect-same also when the bytes or a page differ. Needs latexmk, qpdf
+and pdftoppm.
 """
 import argparse
 import hashlib
