@@ -1,0 +1,114 @@
+"""Check the page frame (layout=perimeter) from the test documents' output.
+
+Usage: check_page_frame.py page-frame.pdf page-frame.log page-frame-stock.log
+
+On every framed page of test/page-frame.tex the band must be painted along all
+four sides, the gap between it and the text must be empty, and every word, the
+headline's included, must lie inside the gap. Pages with a layout of their own
+must have the document's margins and headline back. The Floral theme leaves the
+band free, so its log has no warning; test/page-frame-stock.tex must warn of
+its footline and of the band that is narrowed on frame 2.
+"""
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+pdf, log, stock = (Path(a) for a in sys.argv[1:4])
+DPI = 72
+GAP = 4.0  # mm between the band and the text (frame_gap in beamer-floral.lua)
+W, H = 160.0, 90.0
+MM = 72 / 25.4
+# page -> band in mm (0: not framed), least ink on each side of the band,
+# whether the gap is empty, whether the page has a headline
+FRAMED = {n: (12.0, 0.2, True, True) for n in (5, 9, 10, 14, 16)}
+FRAMED |= {1: (12.0, 0.2, True, False), 2: (12.0, 0.2, True, False), 8: (12.0, 0.2, True, False),
+           3: (12.0, 0.08, True, True), 4: (12.0, 0.2, True, True),
+           6: (12.0, 0.2, False, True), 7: (8.0, 0.2, True, True)}
+UNFRAMED = {11: 25.0, 12: None, 13: None, 15: 25.0}  # left margin in mm of the text, where checked
+errors = []
+
+with tempfile.TemporaryDirectory() as directory:
+    subprocess.check_call(["pdftoppm", "-r", str(DPI), "-gray", str(pdf), f"{directory}/p"])
+    pages = {}
+    for path in Path(directory).iterdir():
+        header, rows = path.read_bytes().split(b"\n255\n", 1)
+        pages[int(path.stem.split("-")[1])] = (*map(int, header.split()[1:3]), rows)
+if sorted(pages) != sorted([*FRAMED, *UNFRAMED]):
+    errors.append(f"pages {sorted(pages)}, expected {sorted([*FRAMED, *UNFRAMED])}")
+
+
+def share(page, x0, y0, x1, y1):
+    """The share of inked pixels in a rectangle given in mm from the top left."""
+    width, _, rows = pages[page]
+    x0, y0, x1, y1 = (round(v * DPI / 25.4) for v in (x0, y0, x1, y1))
+    dark = sum(rows[y * width + x] < 235 for y in range(y0, y1) for x in range(x0, x1))
+    return dark / ((x1 - x0) * (y1 - y0))
+
+
+def words(page):
+    """The words of a page with their boxes in mm, from the top left."""
+    text = subprocess.check_output(["pdftotext", "-f", str(page), "-l", str(page), "-bbox", str(pdf), "-"], text=True)
+    return [(*(float(v) / MM for v in box), word) for *box, word in re.findall(
+        r'xMin="([-\d.]+)" yMin="([-\d.]+)" xMax="([-\d.]+)" yMax="([-\d.]+)">([^<]*)</word>', text)]
+
+
+def sides(a, b):
+    """The four strips between the distances a and b from the paper's edge, corners left out."""
+    return {"left": (a, b, b, H - b), "right": (W - b, b, W - a, H - b),
+            "top": (b, a, W - b, b), "foot": (b, H - b, W - b, H - a)}
+
+
+for page, (band, ink, clear, headline) in sorted(FRAMED.items()):
+    if page not in pages:
+        continue
+    for side, strip in sides(0, band).items():
+        got = share(page, *strip)
+        if got < ink:
+            errors.append(f"page {page}: the band's {side} side has {got:.3f} ink, need {ink}")
+    if clear:
+        for side, strip in sides(band + 0.8, band + GAP - 0.8).items():
+            got = share(page, *strip)
+            if got > 0.005:
+                errors.append(f"page {page}: {got:.3f} ink in the gap inside the band's {side} side")
+    inner = band + GAP - 0.3
+    found = words(page)
+    if not found:
+        errors.append(f"page {page}: no words")
+    for x0, y0, x1, y1, word in found:
+        # A word's box starts at its font's ascent, above its ink; the gap's
+        # ink is measured above.
+        if x0 < inner or y0 < inner - 1.5 or x1 > W - inner or y1 > H - inner:
+            errors.append(f"page {page}: '{word}' at {x0:.1f},{y0:.1f}..{x1:.1f},{y1:.1f} mm reaches into the band")
+    top = min((w for w in found), key=lambda w: w[1], default=None)
+    if headline and top and top[4] != "First":
+        errors.append(f"page {page}: the headline is not the first line inside the band")
+for page, left in sorted(UNFRAMED.items()):
+    found = words(page)
+    if page != 12 and not any(w[4] == "First" and w[1] < 5 for w in found):
+        errors.append(f"page {page}: the headline is not at the top of the paper")
+    title = [w for w in found if w[4] in ("Unframed", "Frame")]
+    if left and (not title or abs(title[0][0] - left) > 0.6):
+        errors.append(f"page {page}: the title starts at {title[0][0] if title else None}, expected {left} mm")
+
+
+def warnings(path):
+    """The log's beamer-floral warnings, unwrapped."""
+    text = path.read_text(errors="replace").replace("\n(beamer-floral)", "")
+    return [re.sub(r"\s+", " ", w) for w in re.findall(r"Package beamer-floral Warning:(.{0,200})", text.replace("\n", ""))]
+
+
+if found := warnings(log):
+    errors.append(f"{log.name}: unexpected warnings {found}")
+found = warnings(stock)
+for want in ("The footline lies in the band", "margin of frame 2 leaves room for a band of"):
+    if not any(want in w for w in found):
+        errors.append(f"{stock.name}: no warning '{want}' in {found}")
+if any("frame 1 leaves" in w for w in found):
+    errors.append(f"{stock.name}: frame 1 is not narrowed, but the log says so")
+
+if errors:
+    print("\n".join(errors))
+    sys.exit(1)
+print(f"the page frame holds on {len(FRAMED)} framed pages, and {len(UNFRAMED)} others have their own layout")
