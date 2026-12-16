@@ -90,6 +90,18 @@ do
     assert(not seen[sig],k..' must change the frame signature')
     seen[sig]=k
   end
+  -- The same for every other pattern and perimeter key the engine has, with a
+  -- value no key takes: the adapter copies the fields, it does not read them.
+  local checked=0
+  for _,k in ipairs(fields) do
+    if k~='pattern' and (k:match('^pattern') or k:match('^perimeter_')) then
+      local sig,s=signature{[k]='test value'}
+      assert(s[k]=='test value',k..' must reach the drawn spec')
+      assert(not seen[sig],k..' must change the frame signature')
+      seen[sig]=k; checked=checked+1
+    end
+  end
+  assert(checked>=20,'the engine lists only '..checked..' pattern and perimeter keys')
   M.init(path)
 end
 os.remove(path)

@@ -21,6 +21,7 @@
 \author{Kristian Niemi}
 \date{12 November 2026}
 
+\setlength{\emergencystretch}{4em}
 \begin{document}
 \maketitle
 
@@ -41,7 +42,7 @@ The package needs LuaLaTeX, \pkg{beamer} and \pkg{tikz-flora}. It has been
 tested with TeX Live 2025.
 
 \pkg{tikz-flora} is not distributed through CTAN. The integration needs
-revision \texttt{39cfd26} or later of the branch \texttt{beamer-floral} at
+revision \texttt{4f00ddb} or later of the branch \texttt{beamer-floral} at
 \url{https://github.com/krissen/tikz-flora}. The release archive of
 \pkg{beamer-floral} on GitHub includes a matching engine. To use a separate
 checkout, set the environment variable \texttt{TIKZFLORA} to its path.
@@ -134,8 +135,8 @@ changes both).
   Key & Values \\
   \midrule
   \texttt{layout} & \texttt{left}, \texttt{right}, \texttt{centered},
-    \texttt{split}, \texttt{title}, \texttt{surround}, \texttt{flank},
-    \texttt{wreath}, \texttt{bouquet}, \texttt{scrollwork} (the last four
+    \texttt{split}, \texttt{title}, \texttt{surround}, \texttt{perimeter},
+    \texttt{flank}, \texttt{wreath}, \texttt{bouquet}, \texttt{scrollwork} (the last four
     are described in the engine's README) \\
   \texttt{header} & \texttt{body}, \texttt{margin} \\
   \texttt{seed} & a number, or \texttt{random} \\
@@ -144,7 +145,7 @@ changes both).
   \texttt{visitors} & weight for bees, butterflies, birds and snails \\
   \texttt{colourway} & \texttt{spring}, \texttt{summer}, \texttt{autumn},
     \texttt{winter}, \texttt{ember}, \texttt{plum}, \texttt{rose},
-    \texttt{original} \\
+    \texttt{original}, \texttt{tsuki-mi}, \texttt{usu-zumi} \\
   \texttt{palette} & inks such as \texttt{\{hero=gold, blooms=blue\}} \\
   \texttt{spin} & re-picks random inks \\
   \texttt{ornaments} & weights of registered ornament kinds \\
@@ -162,8 +163,14 @@ changes both).
   \texttt{stage width} & a positive length, default
     \texttt{0.39\textbackslash paperwidth} \\
   \texttt{stage margin} & a positive length, default \texttt{12mm} \\
-  \texttt{pattern} & experimental, with \texttt{edge}, \texttt{hero},
-    \texttt{outer} and \texttt{scale}; see Patterns \\
+  \texttt{perimeterwidth} & 4 to 40 (mm), default 12: the band of
+    \texttt{layout=perimeter}, which needs margins on all four sides and is
+    not drawn with the default ones \\
+  \texttt{perimeterflora} & \texttt{vine} (default), \texttt{pinwheel},
+    \texttt{corners} \\
+  \texttt{perimeterdensity} & \texttt{dense} (default), \texttt{open},
+    \texttt{sparse} \\
+  \texttt{pattern} & experimental, with the keys under Patterns \\
   \bottomrule
 \end{tabular}
 \end{center}
@@ -313,7 +320,29 @@ The engine can fill a page with a geometric pattern instead of flora. The keys
 \florathisframe{pattern=none}   % flora on this frame
 \end{lstlisting}
 
-The catalogue of patterns and values is in the README of the
+Further keys set how a pattern is drawn:
+
+\begin{center}
+\begin{tabular}{@{}lp{.68\linewidth}@{}}
+  \toprule
+  Purpose & Keys \\
+  \midrule
+  Drawing & \texttt{finish}, \texttt{bands}, \texttt{bandwidth},
+    \texttt{ground}, \texttt{ends}, \texttt{panels} \\
+  Single patterns & \texttt{starfill}, \texttt{gapfill},
+    \texttt{alternate}, \texttt{joint}, \texttt{cellcolour} \\
+  Colour & \texttt{colourway}, \texttt{patternpalette},
+    \texttt{saturation}, \texttt{lighten} \\
+  Small touches & \texttt{glint}, \texttt{herogilding}, \texttt{deviant},
+    \texttt{stray}; all off by default \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+Their values are in the pattern guide, \texttt{docs/user/patterns.md} in the
+repository.
+
+The catalogue of patterns is in the README of the
 \texttt{beamer-floral} branch of \pkg{tikz-flora} and is not repeated here. Without a \texttt{pattern} key the flora is unchanged.
 
 \section{File size}
