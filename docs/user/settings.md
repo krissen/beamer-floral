@@ -70,7 +70,7 @@ playback (see [Growing flora](growth.md)).
 | `perimeterwidth` | `4`–`40` (mm), default `12`: the band of `layout=perimeter` |
 | `perimeterflora` | `vine` (default), `pinwheel`, `corners` |
 | `perimeterdensity` | `dense` (default), `open`, `sparse` |
-| `pattern` and the keys that go with it | experimental; see [Patterns](patterns.md) |
+| `pattern` and the keys that go with it | see [Patterns](patterns.md) |
 
 `stage width` and `stage margin` take a number with one of the units `pt`,
 `mm`, `cm`, `in`, `bp`, `pc`, `dd`, `cc`, `ex` or `em`, or a multiple of

@@ -80,7 +80,6 @@ Guides for writing presentations:
   package
 - [Optional list markers and dividers](docs/user/ornaments.md)
 - [Patterns](docs/user/patterns.md): geometric patterns instead of flora
-  (experimental)
 
 For developers:
 
