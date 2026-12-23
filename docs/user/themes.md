@@ -45,8 +45,8 @@ frames.
 The package empties the `background canvas` template, since a filled canvas
 would cover the flora. For a coloured page use `\pagecolor`. On a dark page
 combine it with `\florasetup{backdrop=dark}` and light text colours.
-With `show notes on second screen`, the notes panel covers the flora on that
-side. In a `beamerarticle` document the floral commands do nothing.
+Note pages carry no flora, and showing notes leaves the slides as they are.
+In a `beamerarticle` document the floral commands do nothing.
 
 Load the stock theme first and beamer-floral after it:
 
