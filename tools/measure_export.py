@@ -4,6 +4,8 @@ Runs tools/render_animation.lua unchanged under tools/probe_export.lua, so
 garbage-collector settings and the engine's Form deflate cache can be varied
 without editing either. A variant is a comma list: default, nocache, pause=N,
 stepmul=N, collect=N, vmmap=N; prefix it with LABEL@DIR: for another engine tree.
+default is the worker as it is, with its own stepmul=1000; pause and stepmul
+replace the worker's setting, and stepmul=200 is texlua's own default.
 The manifest is the .floral-animation-manifest of an earlier raster build.
 
 Peak footprint (macOS) counts compressed and swapped pages; RSS does not, and
