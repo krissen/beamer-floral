@@ -7,12 +7,16 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path
+import select
 import subprocess
 import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from run_group import run_group  # noqa: E402
 
 
 def load():
@@ -143,5 +147,18 @@ with tempfile.TemporaryDirectory() as name:
         _, _, error = run_main(measure, ["--engine", str(frozen), "--outdir", str(out), "--source", str(source)])
         assert isinstance(error, RuntimeError), (stage, error)
         assert read(out)["complete"] is False, stage
+
+# 5. A timeout also stops the command's own child: the pipe closes only when
+#    every process holding it is gone.
+reader, writer = os.pipe()
+try:
+    run_group(["sh", "-c", "sleep 30 & wait"], timeout=1, stdout=writer)
+    raise AssertionError("run_group ignored its timeout")
+except subprocess.TimeoutExpired:
+    pass
+os.close(writer)
+assert select.select([reader], [], [], 10)[0], "the timed-out command's child is still running"
+os.close(reader)
+assert run_group(["sh", "-c", "exit 3"]).returncode == 3
 
 print("measure_raster_build checks passed")

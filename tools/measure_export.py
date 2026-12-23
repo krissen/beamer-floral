@@ -20,9 +20,9 @@ from pathlib import Path
 import re
 import shutil
 import statistics
-import subprocess
 
 from measure_raster_build import RSS_PATTERN, RSS_UNIT, TIME_COMMAND
+from run_group import run_group
 
 ROOT = Path(__file__).resolve().parents[1]
 MIB = 2**20
@@ -64,10 +64,10 @@ def run(name, engine, options, manifest, args):
     load = os.getloadavg()[0]
     # The time command wraps texlua itself: the footprint covers its direct child only.
     # Its output is kept: texlua writes Lua errors to stdout.
-    subprocess.run([*TIME_COMMAND, "-o", str(report), "texlua", str(ROOT / "tools/probe_export.lua"),
-                    str(ROOT / "tools/render_animation.lua"), options, str(log), str(engine / "lua"),
-                    str(manifest), str(work / "cache"), str(work / "scratch"), "144"],
-                   check=True, timeout=args.timeout)
+    run_group([*TIME_COMMAND, "-o", str(report), "texlua", str(ROOT / "tools/probe_export.lua"),
+               str(ROOT / "tools/render_animation.lua"), options, str(log), str(engine / "lua"),
+               str(manifest), str(work / "cache"), str(work / "scratch"), "144"],
+              timeout=args.timeout).check_returncode()
     rows = [line.split("\t") for line in log.read_text().splitlines()[1:]]
     shutil.rmtree(work)
     return {**parse_time(report.read_text()), "heap_mib": max(float(row[2]) for row in rows),
