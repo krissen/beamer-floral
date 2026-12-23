@@ -117,7 +117,7 @@ passed on the result.
 
 ## Repeating the measurements
 
-The tools write under `build/`, which is not tracked. All three need a
+The tools write under `build/`, which is not tracked. All of them need a
 tikz-flora tree: a checkout, or a frozen copy of one revision. Measure against
 a frozen copy when comparing runs, so that a change in the engine cannot
 shift the figures:
@@ -217,3 +217,14 @@ raster backend; `--fixture title` measures a single dense title page, and
 parallelism. Results go to `build/raster-measurements/results.json`, written
 after every build. Its disk figure is the peak size of the whole output tree
 in MiB, which is not the same as the 109 MB sample cache above.
+
+### Export memory
+
+`tools/measure_export.py` runs only the worker that writes one PDF per raster sample, and compares variants of it: garbage-collector settings, a full collect before every Nth sample, the engine's Form deflate cache switched off, or another engine tree. It takes the `.floral-animation-manifest` of an earlier raster build:
+
+```sh
+python3 tools/measure_export.py <outdir>/<deck>.floral-animation-manifest --engine build/engine-60a153d \
+  --variant default --variant pause=120 --variant nocache --variant trial@build/engine-trial:default
+```
+
+Each row gives the median and range of five interleaved runs. Read the peak footprint rather than RSS on macOS: RSS leaves out compressed and swapped pages and is too low when memory is short. Read CPU seconds rather than wall time on a loaded machine. `--steps 40` shortens the run, which `nocache` needs, and `vmmap=N` saves the allocator's own summary after sample N.
