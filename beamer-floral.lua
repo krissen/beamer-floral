@@ -340,21 +340,35 @@ end
 -- A framed page's headline is inside the frame: it starts where the frame's
 -- margin ends, and a pattern that dissolves past the band keeps clear of it as
 -- of the text. A plain frame has no headline, so its text starts there.
--- The engine narrows the band, or leaves it out, where something stands in its
--- way, and logs it only when it draws the page, not when the page comes from
--- the cache; say it here, where every compile passes.
-local band_warned={}
 function M.frame_text(spec)
   local top=spec.height-M.frame_margin*72.27/25.4
   if spec.width and M.plain then spec.text.y1=math.max(spec.text.y1,top) end
   spec.header_y=math.max(spec.header_y or top,top)
+end
+
+-- The engine narrows the band, or leaves it out, where something stands in its
+-- way or it is too narrow for flora, and logs it only when it draws the page,
+-- not when the page comes from the cache; say it here, where every compile
+-- passes.
+local band_warned={}
+function M.band_check(spec)
+  local Band=require('flora.band')
   local w,asked,side=require('flora.pattern').band_width(spec)
-  if w and w<asked-0.01 and not band_warned[M.count] then
+  if not w or band_warned[M.count] then return end
+  local mm=25.4/72
+  local least=require('flora.frames').flora_band(spec) and Band.FLORA_NARROWEST or Band.WIDTH_MIN
+  local under=w<least/mm-1e-6
+  local text
+  if w<asked-0.01 then
+    text=string.format('the %s margin of frame %d leaves room for a band of %.1f mm, not %.1f mm%s',
+      side,M.count,w*mm,asked*mm,under and '; it is not drawn' or '')
+  elseif under then
+    text=string.format('the band of frame %d is %.1f mm, under the %d mm flora takes; it is not drawn',
+      M.count,w*mm,least)
+  end
+  if text then
     band_warned[M.count]=true
-    local mm=25.4/72
-    texio.write_nl('term and log',string.format(
-      'Package beamer-floral Warning: the %s margin of frame %d leaves room for a band of %.1f mm, not %.1f mm%s.',
-      side,M.count,w*mm,asked*mm,w*mm<4 and '; it is not drawn' or '')..'\n')
+    texio.write_nl('term and log','Package beamer-floral Warning: '..text..'.\n')
   end
 end
 
@@ -466,6 +480,7 @@ function M.prepare(spec)
   M.stages=cached and cached.signature==signature and cached.overlays or M.stage
   -- A changed count is provisional until the next run. Never extrapolate.
   M.stages=math.max(M.stage,M.stages)
+  if M.framed then M.band_check(spec) end
 end
 
 -- Growth is deliberately lazy: ordinary documents need neither the new

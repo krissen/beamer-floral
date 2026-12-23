@@ -7,8 +7,9 @@ four sides, the gap between it and the text must be empty, and every word, the
 headline's included, must lie inside the gap. Pages with a layout of their own
 must have the document's margins and headline back, and a frame's own layout and
 width hold on all its pages. The Floral theme leaves the band free, so its log
-has no warning; test/page-frame-stock.tex must warn of its footline and of
-the band that is narrowed on frame 2.
+has no warning; test/page-frame-stock.tex must warn of its footline, of the
+band that is narrowed on frame 2 and of the flora that is too narrow to be
+drawn on frame 3.
 """
 import re
 import subprocess
@@ -113,11 +114,13 @@ def warnings(path):
 if found := warnings(log):
     errors.append(f"{log.name}: unexpected warnings {found}")
 found = warnings(stock)
-for want in ("The footline lies in the band", "margin of frame 2 leaves room for a band of"):
+for want in ("The footline lies in the band",
+             "margin of frame 2 leaves room for a band of",
+             "the band of frame 3 is 5.0 mm, under the 6 mm flora takes; it is not drawn"):
     if not any(want in w for w in found):
         errors.append(f"{stock.name}: no warning '{want}' in {found}")
-if any("frame 1 leaves" in w for w in found):
-    errors.append(f"{stock.name}: frame 1 is not narrowed, but the log says so")
+if any(f"of frame {n} " in w for w in found for n in (1, 4)):
+    errors.append(f"{stock.name}: a warning for frame 1 or 4, whose bands are drawn: {found}")
 
 if errors:
     print("\n".join(errors))
