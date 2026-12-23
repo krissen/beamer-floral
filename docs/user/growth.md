@@ -164,6 +164,7 @@ Limits:
 - Playback is verified in pympress 1.8.6. Viewers that do not play these
   annotations show each interval's start state, not the finished flora.
 - Each interval plays once. Returning to a page does not replay it.
+- Embedded GIF playback (`[gif]`) does not work with `show notes on second screen`: the GIFs land on the wrong page, and with the notes on the left also in the wrong place. It does work with ordinary `show notes`.
 - The path of the cache (the output directory included) must not contain `%`,
   `{` or `}`. With `[gif]` it must not contain `#` or `^` either. With
   `[gif-external]` the document name must not contain `#`, `^`, `(`, `)` or a

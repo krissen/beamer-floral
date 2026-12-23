@@ -202,10 +202,23 @@
   end
 }
 \makeatletter
+% A note page ships under its frame's page number, but is no page of it: it is
+% not counted, measured or painted. Every note page, from a \note inside or
+% after a frame, is shipped by \beamer@outsideframenote.
+\newif\iffloral@notepage
+\AddToHook{cmd/beamer@outsideframenote/before}{\global\floral@notepagetrue}
+\AddToHook{cmd/beamer@outsideframenote/after}{\global\floral@notepagefalse}
 \AddToHook{shipout/before}{%
-  \directlua{beamer_floral.context("\beamer@framestartpage", \the\beamer@autobreakcount,
-    \iffloraon true\else false\fi, \ifbeamer@plainframe true\else false\fi)}%
+  \iffloral@notepage\else
+    \directlua{beamer_floral.context("\beamer@framestartpage", \the\beamer@autobreakcount,
+      \iffloraon true\else false\fi, \ifbeamer@plainframe true\else false\fi)}%
+  \fi
 }
+% The engine paints every page that is shipped with flora on.
+\AddToHook{shipout/background}[floral/notepage]{%
+  \iffloral@notepage\floral@nopaint\fi}
+\def\floral@nopaint{\let\iffloraon\iffalse}
+\DeclareHookRule{shipout/background}{floral/notepage}{before}{tikzflora}
 \AddToHook{enddocument/afterlastpage}{\directlua{beamer_floral.finish()}}
 % In Beamer the next-page convenience command applies to the whole frame.
 \let\florathisframe\florathispage
