@@ -87,6 +87,8 @@ for maintenance and measurement.
 | `make_growth_gif.py` | Renders the README's growth GIF from a built raster cache of `docs/src/growth-title.tex` |
 | `visual_suite.py` | Compiles the visual template across themes and aspect ratios (see above) |
 | `measure_reuse.py`, `measure_sizes.py`, `measure_raster_build.py` | Build times and file sizes; see [performance](performance.md) |
+| `measure_export.py` | Peak memory and CPU time of the raster export worker, per collector setting or engine; runs `probe_export.lua`, see [performance](performance.md#export-memory) |
+| `run_group.py` | Internal helper: stops a command's child processes on a timeout or Ctrl-C |
 | `dist.py` | The standalone ZIP, below |
 | `ctan.py` | The CTAN archive, below |
 
