@@ -64,6 +64,67 @@
   \floral@baseonlytext
   \floral@stagegeometry}
 \newdimen\floral@baseleft \newdimen\floral@baseright
+% The page frame (layout=perimeter; see the manual). A framed page has the
+% same margin, \floral@frameside, on all four sides: the band's width and a
+% gap. The side margins are set as the stage's are. Beamer measures the
+% headline and footline at the start of every frame, so the top and foot
+% follow from there, and the next frame without a band gets its own back.
+% A headline that moves inside the frame (the Floral theme's) sets
+% \floral@headinside; any other one, and any footline, lies in the band.
+\newif\iffloralframed
+\newif\iffloral@headinside
+\newdimen\floral@frameside
+\newdimen\floral@headpad
+\newcommand\floralframemargins[1]{%
+  \global\floralframedtrue
+  \global\floral@frameside=\dimexpr#1\relax
+  \floralstagemargins{\floral@frameside}{\floral@frameside}}
+\newcommand\floral@frameheights{%
+  \floral@headpad=0pt
+  \iffloralframed
+    \ifdim\headheight>0pt
+      \iffloral@headinside\else\floral@bandwarning{headline}\fi
+    \fi
+    \ifdim\footheight>4pt \floral@bandwarning{footline}\fi
+    \ifdim\headheight<\floral@frameside
+      \floral@headpad=\dimexpr\floral@frameside-\headheight\relax
+      \headheight=\floral@frameside
+    \fi
+    \ifdim\footheight<\floral@frameside \footheight=\floral@frameside \fi
+    \sidebarheight=\dimexpr\paperheight-\headheight+\headdp-\footheight+4pt\relax
+    \footskip=\footheight
+    \textheight=\dimexpr\paperheight-\footheight-\headheight\relax
+    \@colht\textheight \@colroom\textheight \vsize\textheight
+  \fi}
+\newcommand\floral@bandwarning[1]{%
+  \ifcsname floral@warned@#1\endcsname\else
+    \expandafter\gdef\csname floral@warned@#1\endcsname{}%
+    \PackageWarning{beamer-floral}{The #1 lies in the band of layout=perimeter. Empty the
+      #1 template, or use the Floral theme's own headline}%
+  \fi}
+\let\floral@calculateheadfoot\beamer@calculateheadfoot
+\def\beamer@calculateheadfoot{%
+  \floral@headpad=0pt \global\floral@headinsidefalse
+  \floral@calculateheadfoot\floral@frameheights}
+% The page head is set from its foot up, so one lower than the band is
+% filled out below; otherwise Beamer's background canvas would sink with it.
+\patchcmd{\beamer@typesetheadorfoot}{\usebeamertemplate***{#1}}%
+  {\usebeamertemplate***{#1}\floral@fillhead{#1}}{}%
+  {\PackageError{beamer-floral}{Could not extend the page head}%
+    {The Beamer headline implementation has changed. Update the floral adapter before compiling.}}
+\newcommand\floral@fillhead[1]{%
+  \ifdim\floral@headpad>0pt
+    \def\floral@part{#1}\def\floral@head{headline}%
+    \ifx\floral@part\floral@head\kern\floral@headpad\fi
+  \fi}
+% A plain frame's box is the whole page: on a framed page it is the room
+% inside the band.
+\newcommand\floral@plainframebox{%
+  \iffloralframed
+    \advance\beamer@frametextheight by-2\floral@frameside
+    \def\beamer@entrycode{\vspace*{\dimexpr\floral@frameside-\headheight\relax}}%
+    \def\beamer@exitcode{\vspace*{\dimexpr\floral@frameside-\footheight\relax}\thispagestyle{empty}}%
+  \fi}
 \let\floral@baseonlytext\relax
 \newcommand\floral@stagegeometry{%
   \global\textwidth=\dimexpr\paperwidth-\beamer@leftmargin-\beamer@leftsidebar
@@ -92,18 +153,20 @@
     local title_page = tex.count.floraltitlepageflag == 1
     if beamer_floral.frame then title_page = beamer_floral.frame.title_preset end
     beamer_floral.page_title = title_page
-    if title_page and beamer_floral.title_defaults then
+    if title_page and beamer_floral.title_defaults and not beamer_floral.framed then
       flora.settings = require("flora.settings").merge(flora.settings, beamer_floral.title_defaults)
     end
     local section_page = tex.count.floralsectionpageflag == 1
     if beamer_floral.frame then section_page = beamer_floral.frame.section_preset end
     beamer_floral.page_section = section_page
-    if section_page and not title_page and beamer_floral.section_defaults then
+    if section_page and not title_page and beamer_floral.section_defaults
+        and not beamer_floral.framed then
       flora.settings = require("flora.settings").merge(flora.settings, beamer_floral.section_defaults)
     end
     if beamer_floral.plain and beamer_floral.plain_defaults then
       flora.settings = require("flora.settings").merge(flora.settings, beamer_floral.plain_defaults)
     end
+    beamer_floral.keep_once()
     beamer_floral.active_settings = require("flora.settings").merge(flora.settings, flora.once)
     beamer_floral.pending = flora.once
     beamer_floral.input_signature = require("flora.serial").encode{
@@ -198,6 +261,7 @@
 \patchcmd{\endbeamer@frameslide}
   {\beamer@frametextheight=\paperheight}
   {\beamer@frametextheight=\paperheight
+   \floral@plainframebox
    \xdef\floratitleheight{\the\dimexpr\ht\beamer@frametitlebox+\dp\beamer@frametitlebox\relax}}
   {}{\PackageError{beamer-floral}{Could not capture the plain frame title height}%
     {The Beamer frame implementation has changed. Update the floral adapter before compiling.}}

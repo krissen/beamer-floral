@@ -74,8 +74,7 @@ Guides for writing presentations:
   playback, raster and GIF
 - [Reusing one drawing](docs/user/reuse.md): faster builds and smaller PDFs
   for long decks
-- [Layout and page types](docs/user/layout.md): the stage, section pages,
-  long titles, the running-head mark and reserved space
+- [Layout and page types](docs/user/layout.md): the stage, the page frame, section pages, long titles, the running-head mark and reserved space
 - [Themes](docs/user/themes.md): the floral theme, and a stock theme with the
   package
 - [Optional list markers and dividers](docs/user/ornaments.md)

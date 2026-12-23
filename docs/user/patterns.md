@@ -75,6 +75,7 @@ Pattern pages are small vector drawings, so the file stays small without
   progression as flora, with `hero` growing ring by ring from its centre.
   Cached raster playback keys on every pattern setting, so changing one
   rebuilds the samples.
+- `layout=perimeter` lays the pattern as a band round the slide; see [The page frame](layout.md#the-page-frame).
 - Pattern frames keep their own drawing under `reuse`. A reused drawing keeps
   the whole text block clear, which leaves a pattern almost nothing to fill,
   and a pattern is small and quick to draw without it (see

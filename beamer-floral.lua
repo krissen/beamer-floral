@@ -237,11 +237,22 @@ function M.init(path)
   end
 end
 
+-- The gap between the page frame's band and the text. The engine keeps 9 pt
+-- of it clear and narrows the band when a margin leaves less.
+local frame_gap=4
+-- The frame's margin in mm on every side, from the band's width.
+local function frame_side(set)
+  local Band=require('flora.band')
+  return (tonumber(set.perimeterwidth) or Band.WIDTH_DEFAULT)+frame_gap
+end
+
 -- Called at the start of every frame, before Beamer reads the margins.
 -- `body` is the collected frame body, or nil for a frame given as a command.
 -- Title and section pages keep their own composition unless the frame asks
 -- for the stage itself (\florathisframe{stage=...}); the body is scanned for
 -- \titlepage and \sectionpage, the commands that set the page class for reuse.
+-- The page frame (layout=perimeter) is for every page, title and section pages
+-- too, unless the frame sets its own layout. The stage goes before it.
 function M.stage_begin(body,enabled)
   local set=Settings.merge(flora.settings,flora.once or {})
   local explicit=(flora.once or {}).stage~=nil
@@ -256,12 +267,27 @@ function M.stage_begin(body,enabled)
     local margin=set['stage margin'] or stage_defaults['stage margin']
     local left,right=margin,width
     if kind=='left' then left,right=width,margin end
+    tex.sprint('\\global\\floralframedfalse')
     tex.sprint(string.format('\\floralstagemargins{%s}{%s}',left,right))
     M.staged=true
-  elseif M.staged then
-    tex.sprint('\\floralstagerestore')
+  end
+  M.framed=enabled and not M.stage_now and set.layout=='perimeter'
+  M.frame_once=nil
+  if M.framed then
+    M.frame_margin=frame_side(set)
+    tex.sprint(string.format('\\floralframemargins{%smm}',M.frame_margin))
+    M.staged=true
+  elseif M.staged and not M.stage_now then
+    tex.sprint('\\global\\floralframedfalse\\floralstagerestore')
     M.staged=false
   end
+end
+-- \florathisframe holds for the whole frame, but the engine drops it after the
+-- first painted page: put it back, under anything the frame body has queued
+-- since. stage_begin, which every frame passes, starts over.
+function M.keep_once()
+  if M.frame_once then flora.once=Settings.merge(M.frame_once,flora.once) end
+  M.frame_once=flora.once
 end
 -- A title or section page the body scan missed (a wrapped \titlepage, or a
 -- frame given as a command) was staged by default: say so.
@@ -315,6 +341,41 @@ local function mark_layout(page)
   return layout,key
 end
 
+-- A framed page's headline is inside the frame: it starts where the frame's
+-- margin ends, and a pattern that dissolves past the band keeps clear of it as
+-- of the text. A plain frame has no headline, so its text starts there.
+function M.frame_text(spec)
+  local top=spec.height-M.frame_margin*72.27/25.4
+  if spec.width and M.plain then spec.text.y1=math.max(spec.text.y1,top) end
+  spec.header_y=math.max(spec.header_y or top,top)
+end
+
+-- The engine narrows the band, or leaves it out, where something stands in its
+-- way or it is too narrow for flora, and logs it only when it draws the page,
+-- not when the page comes from the cache; say it here, where every compile
+-- passes.
+local band_warned={}
+function M.band_check(spec)
+  local Band=require('flora.band')
+  local w,asked,side=require('flora.pattern').band_width(spec)
+  if not w or band_warned[M.count] then return end
+  local mm=25.4/72
+  local least=require('flora.frames').flora_band(spec) and Band.FLORA_NARROWEST or Band.WIDTH_MIN
+  local under=w<least/mm-1e-6
+  local text
+  if w<asked-0.01 then
+    text=string.format('the %s margin of frame %d leaves room for a band of %.1f mm, not %.1f mm%s',
+      side,M.count,w*mm,asked*mm,under and '; it is not drawn' or '')
+  elseif under then
+    text=string.format('the band of frame %d is %.1f mm, under the %d mm flora takes; it is not drawn',
+      M.count,w*mm,least)
+  end
+  if text then
+    band_warned[M.count]=true
+    texio.write_nl('term and log','Package beamer-floral Warning: '..text..'.\n')
+  end
+end
+
 function M.prepare(spec)
   if M.stage_now then spec.layout=M.stage_now end
   -- Untitled frames still have a running headline; plain frames do not.
@@ -324,6 +385,7 @@ function M.prepare(spec)
   -- The engine places its running-head mark below the head only where one
   -- is shown.
   spec.running_head=not M.plain
+  if M.framed then M.frame_text(spec) end
   local document=Serial.encode(flora.settings)
   local dimensions=Serial.encode({width=spec.width,height=spec.height,text=spec.text,header_y=spec.header_y})
   if not M.frame then
@@ -420,6 +482,7 @@ function M.prepare(spec)
   M.stages=cached and cached.signature==signature and cached.overlays or M.stage
   -- A changed count is provisional until the next run. Never extrapolate.
   M.stages=math.max(M.stage,M.stages)
+  if M.framed then M.band_check(spec) end
 end
 
 -- Growth is deliberately lazy: ordinary documents need neither the new
