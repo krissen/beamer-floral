@@ -1,15 +1,17 @@
 """Check the page frame (layout=perimeter) from the test documents' output.
 
 Usage: check_page_frame.py page-frame.pdf page-frame.log page-frame-stock.log
+(page-frame-stock.pdf is read from beside its log.)
 
 On every framed page of test/page-frame.tex the band must be painted along all
 four sides, the gap between it and the text must be empty, and every word, the
 headline's included, must lie inside the gap. Pages with a layout of their own
 must have the document's margins and headline back, and a frame's own layout and
 width hold on all its pages. The Floral theme leaves the band free, so its log
-has no warning; test/page-frame-stock.tex must warn of its footline, of the
-band that is narrowed on frame 2 and of the flora that is too narrow to be
-drawn on frame 3.
+has no warning; test/page-frame-stock.tex must warn of its headline and
+footline, of the band that is narrowed on frame 2 and of the flora that is too
+narrow to be drawn on frame 3, and its PDF must have the band and the headline
+at the paper's top.
 """
 import re
 import subprocess
@@ -31,25 +33,31 @@ FRAMED |= {1: (12.0, 0.2, True, False), 2: (12.0, 0.2, True, False), 8: (12.0, 0
 FRAMED |= {n: (12.0, 0.2, True, True) for n in range(17, 21)}
 FRAMED |= {n: (8.0, 0.2, True, True) for n in range(25, 29)}
 UNFRAMED = {11: 25.0, 12: None, 13: None, 15: 25.0,  # left margin in mm of the text, where checked
-            21: 25.0, 22: 25.0, 23: 25.0, 24: 25.0}
+            21: 25.0, 22: 25.0, 23: 25.0, 24: 25.0, 29: None}
 SURROUND = range(21, 25)  # the pattern fills the page, not only a band
 errors = []
 
-with tempfile.TemporaryDirectory() as directory:
-    subprocess.check_call(["pdftoppm", "-r", str(DPI), "-gray", str(pdf), f"{directory}/p"])
-    pages = {}
-    for path in Path(directory).iterdir():
-        header, rows = path.read_bytes().split(b"\n255\n", 1)
-        pages[int(path.stem.split("-")[1])] = (*map(int, header.split()[1:3]), rows)
+def render(path):
+    """A PDF's pages in grey: number -> (width, height, rows)."""
+    with tempfile.TemporaryDirectory() as directory:
+        subprocess.check_call(["pdftoppm", "-r", str(DPI), "-gray", str(path), f"{directory}/p"])
+        out = {}
+        for image in Path(directory).iterdir():
+            header, rows = image.read_bytes().split(b"\n255\n", 1)
+            out[int(image.stem.split("-")[1])] = (*map(int, header.split()[1:3]), rows)
+    return out
+
+
+pages = render(pdf)
 if sorted(pages) != sorted([*FRAMED, *UNFRAMED]):
     errors.append(f"pages {sorted(pages)}, expected {sorted([*FRAMED, *UNFRAMED])}")
 
 
-def share(page, x0, y0, x1, y1):
+def share(page, x0, y0, x1, y1, below=235, rendered=pages):
     """The share of inked pixels in a rectangle given in mm from the top left."""
-    width, _, rows = pages[page]
+    width, _, rows = rendered[page]
     x0, y0, x1, y1 = (round(v * DPI / 25.4) for v in (x0, y0, x1, y1))
-    dark = sum(rows[y * width + x] < 235 for y in range(y0, y1) for x in range(x0, x1))
+    dark = sum(rows[y * width + x] < below for y in range(y0, y1) for x in range(x0, x1))
     return dark / ((x1 - x0) * (y1 - y0))
 
 
@@ -90,7 +98,11 @@ for page, (band, ink, clear, headline) in sorted(FRAMED.items()):
     top = min((w for w in found), key=lambda w: w[1], default=None)
     if headline and top and top[4] != "First":
         errors.append(f"page {page}: the headline is not the first line inside the band")
-    if page not in (1, 2):
+    if page == 1:
+        title = [w for w in found if w[4] == "Framed"]
+        if not title or abs((title[0][0] + title[0][2]) / 2 - W / 2) > 0.6:
+            errors.append(f"page {page}: the title is not centred")
+    elif page != 2:
         left = min((w[0] for w in found if not (headline and w == top)), default=0)
         if abs(left - band - GAP) > 0.6:
             errors.append(f"page {page}: the text starts at {left:.1f} mm, expected {band + GAP} mm")
@@ -114,13 +126,19 @@ def warnings(path):
 if found := warnings(log):
     errors.append(f"{log.name}: unexpected warnings {found}")
 found = warnings(stock)
-for want in ("The footline lies in the band",
+for want in ("The headline lies in the band", "The footline lies in the band",
              "margin of frame 2 leaves room for a band of",
              "the band of frame 3 is 5.0 mm, under the 6 mm flora takes; it is not drawn"):
     if not any(want in w for w in found):
         errors.append(f"{stock.name}: no warning '{want}' in {found}")
 if any(f"of frame {n} " in w for w in found for n in (1, 4)):
     errors.append(f"{stock.name}: a warning for frame 1 or 4, whose bands are drawn: {found}")
+stock_pages = render(stock.with_suffix(".pdf"))
+for side, strip in (("left", (0, 30, 12, 60)), ("right", (W - 12, 30, W, 60))):
+    if share(1, *strip, rendered=stock_pages) < 0.2:
+        errors.append(f"{stock.stem}.pdf: no band on the {side} side")
+if share(1, 0, 0, W, 2, 100, stock_pages) < 0.95:
+    errors.append(f"{stock.stem}.pdf: the headline does not start at the paper's top")
 
 if errors:
     print("\n".join(errors))

@@ -1,12 +1,12 @@
-% The page frame in another theme: the theme's own footline lies in the band,
-% and the log says so. On frame 2 the text block is moved into the
+% The page frame in another theme: the theme's own headline and footline lie
+% in the band, and the log says so. On frame 2 the text block is moved into the
 % band's place, so the band is narrowed; frame 3 asks for a band of flora too
 % narrow to be drawn. The log says both on every compile, also when the page
 % comes from the cache. Frame 4 is as narrow but in a pattern, which is drawn,
 % so it has no warning on either overlay. test/check_page_frame.py reads the
-% log.
+% log and the PDF.
 \documentclass[aspectratio=169]{beamer}
-\usetheme{Madrid}
+\usetheme{Berlin}
 \usepackage{beamer-floral}
 \florasetup{seed=3, layout=perimeter, pattern=asanoha}
 \begin{document}
