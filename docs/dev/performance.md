@@ -224,7 +224,9 @@ in MiB, which is not the same as the 109 MB sample cache above.
 
 ```sh
 python3 tools/measure_export.py <outdir>/<deck>.floral-animation-manifest --engine build/engine-60a153d \
-  --variant default --variant pause=120 --variant nocache --variant trial@build/engine-trial:default
+  --variant default --variant stepmul=200 --variant nocache --variant trial@build/engine-trial:default
 ```
 
-Each row gives the median and range of five interleaved runs. Read the peak footprint rather than RSS on macOS: RSS leaves out compressed and swapped pages and is too low when memory is short. Read CPU seconds rather than wall time on a loaded machine. `--steps 40` shortens the run, which `nocache` needs, and `vmmap=N` saves the allocator's own summary after sample N.
+Each row gives the median and range of five interleaved runs. Read the peak footprint rather than RSS on macOS: RSS leaves out compressed and swapped pages and is too low when memory is short. Read CPU seconds rather than wall time on a loaded machine. `--steps 40` shortens the run, which `nocache` needs, and `vmmap=N` saves the allocator's own summary after sample N. `default` is the worker as it is. `pause=N` and `stepmul=N` replace the worker's own setting.
+
+The worker sets Lua's collector to `stepmul=1000`. On the dense title (161 samples, tikz-flora `4f00ddb`, macOS, 2026-12-24) that lowered the median peak footprint from 672 MiB with texlua's default of 200 (`--variant stepmul=200`) to 355 MiB, with the same CPU time within the spread.
