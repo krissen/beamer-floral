@@ -175,6 +175,7 @@ local function encode(entries)
           out[#out+1]=table.concat(row,'\t')
         end
       end
+      if e.left_out then out[#out+1]='B\t'..id end
     end
   end
   return table.concat(out,'\n')..'\n'
@@ -193,6 +194,7 @@ local function decode(data)
       elseif p[1]=='K' then
         local n=assert(tonumber(p[3])); assert(n>=0 and n%1==0 and n<1e4)
         local e=assert(entries[id]); e.marks={}; e.mark_count=n
+      elseif p[1]=='B' then assert(entries[id]).left_out=true
       elseif p[1]=='M' then
         local e=assert(entries[id]); local list=assert(e.marks,'mark before its count')
         local function number(i) local n=assert(tonumber(p[i])); assert(n==n and math.abs(n)<1e12); return n end
@@ -458,12 +460,18 @@ function M.prepare(spec)
     reused_geometry(page)
     local body_top
     if page.body_top then body_top=observed.body_top or page.body_top; page.body_top=body_top end
-    local own,lines=mark_layout(page):place(observed.lines or {})
+    local own,lines,own_left=mark_layout(page):place(observed.lines or {})
     entry.input=merge(entry.input,{lines=lines,body_top=body_top})
     if page.body_top then page.body_top=entry.input.body_top end
-    entry.marks=(mark_layout(page):place(entry.input.lines))
-    local marks=valid and cached.marks and merge_marks(cached.marks,own) or entry.marks
-    M.mark_geometry={marks=marks,body_top=entry.input.body_top}
+    local all,_,all_left=mark_layout(page):place(entry.input.lines)
+    entry.marks,entry.left_out=all,all_left>0
+    -- left_out: the shown marks lack one for the corner bloom, as merged.
+    local marks,left_out=entry.marks,entry.left_out
+    if valid and cached.marks then
+      marks=merge_marks(cached.marks,own)
+      left_out=cached.left_out or own_left>0 and #cached.marks>0
+    end
+    M.mark_geometry={marks=marks,body_top=entry.input.body_top,left_out=left_out}
     observed={lines={},text=observed.text,frametitle=observed.frametitle and true or false,
       frametitle_height=rounded}
   end
@@ -701,7 +709,12 @@ end
 
 -- A reused drawing is one PDF object per class, title state, settings and
 -- page geometry.
-function M.render_reused(spec)
+function M.render_reused(spec,a)
+  -- The engine says this for the pages it places marks on; it does not for
+  -- these, whose spec holds the whole text block instead of the page's lines.
+  if M.mark_geometry and M.mark_geometry.left_out then
+    texio.write_nl('log',string.format('flora: page %d %s',a.page,require('flora.compose').MARK_LEFT_OUT))
+  end
   M.reused=M.reused or {}
   local key=Serial.encode(spec)
   local reused=M.reused[key]

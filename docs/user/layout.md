@@ -129,13 +129,4 @@ at the lower-left corner:
 \floraclearreserve
 ```
 
-This is useful for a footline, a logo or a caption. Reservations persist
-until `\floraclearreserve`; set and clear them between frames, not between
-overlays. They clip the flora and preserve the underlying background.
-The running-head mark is never cut by one: it moves down or gets smaller
-beside it, or is left out, and its rule stops short of it. One known limit:
-on an untitled frame under a reservation in the top-left corner, the mark
-moves down whole and can then lie over the bloom.
-`\florabackground[bottom]{blue!10}{1cm}` adds a band before the flora;
-use height `0pt` to disable it. A reservation protects content over that band.
-Neither command measures a logo automatically.
+This is useful for a footline, a logo or a caption. Reservations persist until `\floraclearreserve`; set and clear them between frames, not between overlays. They clip the flora and preserve the underlying background. The running-head mark is never cut by one: it moves down or gets smaller beside it, or is left out, and its rule stops short of it. A mark that a reservation would push onto the corner bloom, as on an untitled frame under a reservation in the top-left corner, is left out, and the log names the page; `\florasetup{tune={gesture={mark_over_bloom=1}}}` keeps it there. `\florabackground[bottom]{blue!10}{1cm}` adds a band before the flora; use height `0pt` to disable it. A reservation protects content over that band. Neither command measures a logo automatically. 
