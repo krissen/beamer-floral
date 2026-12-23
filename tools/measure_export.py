@@ -63,10 +63,11 @@ def run(name, engine, options, manifest, args):
     report, log = args.outdir / f"{name}.time", args.outdir / f"{name}.tsv"
     load = os.getloadavg()[0]
     # The time command wraps texlua itself: the footprint covers its direct child only.
+    # Its output is kept: texlua writes Lua errors to stdout.
     subprocess.run([*TIME_COMMAND, "-o", str(report), "texlua", str(ROOT / "tools/probe_export.lua"),
                     str(ROOT / "tools/render_animation.lua"), options, str(log), str(engine / "lua"),
                     str(manifest), str(work / "cache"), str(work / "scratch"), "144"],
-                   check=True, timeout=args.timeout, stdout=subprocess.DEVNULL)
+                   check=True, timeout=args.timeout)
     rows = [line.split("\t") for line in log.read_text().splitlines()[1:]]
     shutil.rmtree(work)
     return {**parse_time(report.read_text()), "heap_mib": max(float(row[2]) for row in rows),
