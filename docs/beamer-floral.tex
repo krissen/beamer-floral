@@ -17,9 +17,9 @@
 \setlength\parskip{.6em}
 \newcommand\pkg[1]{\textsf{#1}}
 \newcommand\cmd[1]{\texttt{\textbackslash #1}}
-\title{The \pkg{beamer-floral} package\\[.3em]\large Version 0.2.0}
+\title{The \pkg{beamer-floral} package\\[.3em]\large Version 0.3.0}
 \author{Kristian Niemi}
-\date{12 November 2026}
+\date{23 December 2026}
 
 \setlength{\emergencystretch}{4em}
 \begin{document}
@@ -377,8 +377,7 @@ count.
   \item The package empties the \texttt{background canvas} template, since the
     canvas would otherwise cover the flora. For a coloured page use
     \cmd{pagecolor}.
-  \item With \texttt{show notes on second screen}, the notes panel covers the
-    flora on that side of the page.
+  \item Note pages carry no flora, and showing notes does not change the flora on the slides. GIF playback with the option \texttt{gif} does not work with \texttt{show notes on second screen}; it does with \texttt{show notes}.
   \item In a \pkg{beamerarticle} document, the floral commands do nothing.
 \end{itemize}
 
