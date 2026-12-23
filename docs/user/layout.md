@@ -63,9 +63,10 @@ side (default `12mm`). Both take a positive length such as `55mm` or
 - The Floral theme's running head moves inside the frame. The running-head mark is left out.
 - Title and section pages get the band too when the whole document has it. They then leave their own composition and `\floratitleoffset`. Set a `layout` for the frame to keep it, for example `\florathisframe{layout=left}`.
 - `stage` goes before the page frame on a page that has both.
-- The page frame is made for the Floral theme. In other themes a headline or a footline lies in the band. The package warns about that, and when something narrows the band.
+- On framed pages `columns` stay inside the text block, as with the class option `onlytextwidth`.
+- The page frame is made for the Floral theme. In other themes a headline or a footline lies in the band, and the frame title can run over it too. The package warns about a headline or a footline, when something narrows the band, and when a band of flora is too narrow to be drawn.
 - A frame of flora is several times heavier than an ordinary page: about 12,000 painted objects and 10 MB, against 1,400 and 3 MB. [`reuse=all`](reuse.md) shares one drawing between pages of the same kind. With `growth=overlays` each stage is a drawing of its own, and a five-page test came to 108 MB. A pattern stays small.
-- A wide band leaves little room for text. Beamer reports an overfull box when the text no longer fits.
+- A wide band leaves little room for text. Beamer reports an overfull box when the text no longer fits. With the Floral theme the widest usable band is 36 mm at 16:9 and 39 mm at 4:3: beyond that, one frame breaks into several pages, most of them without text. In a theme with a taller headline the limit is lower.
 
 ## Section pages
 
