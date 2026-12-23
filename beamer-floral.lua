@@ -272,10 +272,7 @@ function M.stage_begin(body,enabled)
     M.staged=true
   end
   M.framed=enabled and not M.stage_now and set.layout=='perimeter'
-  -- \florathisframe reaches only the frame's first shipped page; prepare puts
-  -- these back on the others, so that the drawing agrees with the margins.
-  M.frame_layout=(flora.once or {}).layout
-  M.frame_width=set.perimeterwidth
+  M.frame_once=nil
   if M.framed then
     M.frame_margin=frame_side(set)
     tex.sprint(string.format('\\floralframemargins{%smm}',M.frame_margin))
@@ -284,6 +281,13 @@ function M.stage_begin(body,enabled)
     tex.sprint('\\global\\floralframedfalse\\floralstagerestore')
     M.staged=false
   end
+end
+-- \florathisframe holds for the whole frame, but the engine drops it after the
+-- first painted page: put it back, under anything the frame body has queued
+-- since. stage_begin, which every frame passes, starts over.
+function M.keep_once()
+  if M.frame_once then flora.once=Settings.merge(M.frame_once,flora.once) end
+  M.frame_once=flora.once
 end
 -- A title or section page the body scan missed (a wrapped \titlepage, or a
 -- frame given as a command) was staged by default: say so.
@@ -373,9 +377,7 @@ function M.band_check(spec)
 end
 
 function M.prepare(spec)
-  if M.stage_now then spec.layout=M.stage_now
-  elseif M.framed then spec.layout,spec.perimeter_width='perimeter',M.frame_width
-  elseif M.frame_layout then spec.layout=M.frame_layout end
+  if M.stage_now then spec.layout=M.stage_now end
   -- Untitled frames still have a running headline; plain frames do not.
   if spec.header=='body' and not M.plain and not spec.frametitle then
     spec.body_top=spec.body_top or spec.text.y1

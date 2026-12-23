@@ -6,8 +6,8 @@ Usage: check_page_frame.py page-frame.pdf page-frame.log page-frame-stock.log
 On every framed page of test/page-frame.tex the band must be painted along all
 four sides, the gap between it and the text must be empty, and every word, the
 headline's included, must lie inside the gap. Pages with a layout of their own
-must have the document's margins and headline back, and a frame's own layout and
-width hold on all its pages. The Floral theme leaves the band free, so its log
+must have the document's margins and headline back, and a frame's own settings hold
+on all its pages and on no other frame's. The Floral theme leaves the band free, so its log
 has no warning; test/page-frame-stock.tex must warn of its headline and
 footline, of the band that is narrowed on frame 2 and of the flora that is too
 narrow to be drawn on frame 3, and its PDF must have the band and the headline
@@ -33,8 +33,11 @@ FRAMED |= {1: (12.0, 0.2, True, False), 2: (12.0, 0.2, True, False), 8: (12.0, 0
 FRAMED |= {n: (12.0, 0.2, True, True) for n in range(17, 21)}
 FRAMED |= {n: (8.0, 0.2, True, True) for n in range(25, 29)}
 UNFRAMED = {11: 25.0, 12: None, 13: None, 15: 25.0,  # left margin in mm of the text, where checked
-            21: 25.0, 22: 25.0, 23: 25.0, 24: 25.0, 29: None}
-SURROUND = range(21, 25)  # the pattern fills the page, not only a band
+            21: 25.0, 22: 25.0, 23: 25.0, 24: 25.0, 29: None, 30: 25.0, 31: 25.0, 32: 25.0}
+SURROUND = [*range(21, 25), *range(30, 33)]  # the pattern fills the page, not only a band
+# A frame's own pattern is denser than the document's asanoha: shippo in a band,
+# stars_8_4 round the text of a surround page.
+OWN_BAND, OWN_SURROUND = (19, 20, 27, 28), (23, 24, 30, 31)
 errors = []
 
 def render(path):
@@ -81,6 +84,8 @@ for page, (band, ink, clear, headline) in sorted(FRAMED.items()):
         got = share(page, *strip)
         if got < ink:
             errors.append(f"page {page}: the band's {side} side has {got:.3f} ink, need {ink}")
+        if page in OWN_BAND and got < 0.65:
+            errors.append(f"page {page}: the band's {side} side has {got:.3f} ink, not the frame's pattern")
     if clear:
         for side, strip in sides(band + 0.8, band + GAP - 0.8).items():
             got = share(page, *strip)
@@ -110,6 +115,8 @@ for page, left in sorted(UNFRAMED.items()):
     found = words(page)
     if page in SURROUND and share(page, 100, 40, 150, 70) < 0.1:
         errors.append(f"page {page}: the pattern does not fill the page")
+    if page in SURROUND and (share(page, 100, 40, 150, 70) > 0.75) != (page in OWN_SURROUND):
+        errors.append(f"page {page}: not the pattern of its frame")
     if page != 12 and not any(w[4] == "First" and w[1] < 5 for w in found):
         errors.append(f"page {page}: the headline is not at the top of the paper")
     title = [w for w in found if w[4] in ("Unframed", "Frame")]

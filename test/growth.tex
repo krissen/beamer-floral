@@ -11,6 +11,7 @@
       local id=spec.page
       local k,n=beamer_floral.stage,beamer_floral.stages
       local expected=({1,2,4,16,64,2,2,2,2,1,1,2,1})[id]
+      if id>13 then tex.error('growth=off lost on a later page of frame '..id) end
       if n~=expected then tex.error('Incorrect displayed overlay count for frame '..id..': '..n) end
       if pt then
         local body=pt:body()
@@ -47,4 +48,7 @@
   Whole-frame override inside the body.\pause\par Still off.
 \end{frame}
 \begin{frame}{Restored}Document growth settings restored.\end{frame}
+% From here on no page may grow: the override holds after the frame break too.
+\florathisframe{growth=off}
+\begin{frame}[allowframebreaks]{Still}First\par\framebreak Second\end{frame}
 \end{document}

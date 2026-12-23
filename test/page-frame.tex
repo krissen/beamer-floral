@@ -48,24 +48,30 @@
 \begin{frame}{Frame off}\richcontent\end{frame}
 \florathisframe{layout=perimeter}
 \begin{frame}{One framed page}\richcontent\end{frame}
-% 17-28 a frame's own layout and width hold on all its pages: overlays and
-% frame breaks. 17-20 the frame for one frame of a document without it
+% 17-28 a frame's own settings hold on all its pages: overlays and
+% frame breaks, where a pattern of its own (shippo, stars_8_4) is unlike the
+% document's). 17-20 the frame for one frame of a document without it
 \florathisframe{layout=perimeter}
 \begin{frame}{Frame overlay}Text\pause\ more\end{frame}
-\florathisframe{layout=perimeter}
+\florathisframe{layout=perimeter, pattern=shippo}
 \begin{frame}[allowframebreaks]{Frame breaks}Text\par\framebreak more\end{frame}
 \florasetup{layout=perimeter}
 % 21-24 a frame without the frame of the document
 \florathisframe{layout=surround}
 \begin{frame}{Unframed overlay}Text\pause\ more\end{frame}
-\florathisframe{layout=surround}
+\florathisframe{layout=surround, pattern=stars_8_4}
 \begin{frame}[allowframebreaks]{Unframed breaks}Text\par\framebreak more\end{frame}
 % 25-28 a width for one frame
 \florathisframe{perimeterwidth=8}
 \begin{frame}{Frame width overlay}Text\pause\ more\end{frame}
-\florathisframe{perimeterwidth=8}
+\florathisframe{perimeterwidth=8, pattern=shippo}
 \begin{frame}[allowframebreaks]{Frame width breaks}Text\par\framebreak more\end{frame}
 % 29 the stage straight after a framed page
 \florathisframe{stage=right, pattern=none}
 \begin{frame}{Stage}Text beside the stage.\end{frame}
+% 30-31 the same outside the page frame, 32 nothing of it in the next frame
+\florasetup{layout=surround}
+\florathisframe{pattern=stars_8_4}
+\begin{frame}[allowframebreaks]{Unframed own pattern}Text\par\framebreak more\end{frame}
+\begin{frame}{Unframed after}Text\end{frame}
 \end{document}
