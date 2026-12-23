@@ -1,0 +1,23 @@
+% A note page ships under its frame's page number and is no page of it: it is
+% not counted, measured or painted. test/check_note_pages.py builds this with
+% the notes, without them, and with them and flora off.
+\documentclass[aspectratio=169]{beamer}
+\usetheme{floral}
+\florasetup{seed=3}
+\ifdefined\NONOTES\else\setbeameroption{show notes}\fi
+\ifdefined\NOFLORA\floraoff\fi
+\begin{document}
+\florasetup{pattern=asanoha}
+\begin{frame}{A pattern}Text.\note{Inside a frame.}\end{frame}
+\florasetup{pattern=none, growth=overlays}
+\begin{frame}{Growth}Text\pause\ more\pause\ more.\end{frame}
+\note{After a frame with overlays.}
+\florasetup{growth=off, reuse=all}
+\begin{frame}[allowframebreaks]{Breaks}First.\par\framebreak Second.\note{Inside.}\end{frame}
+\florasetup{reuse=none}
+\begin{frame}{Before}Text.\end{frame}
+% Queued for the next frame: the note page must not use it up.
+\florathisframe{seed=12}
+\note{After a frame.}
+\begin{frame}{After}Text.\end{frame}
+\end{document}

@@ -121,6 +121,7 @@ jobs:
             # the pages from the cache.
             latexmk -g -lualatex -interaction=nonstopmode -halt-on-error test/page-frame-stock.tex
             python3 test/check_page_frame.py page-frame.pdf page-frame.log page-frame-stock.log
+            python3 test/check_note_pages.py
             texlua test/check_boxes.lua frametitle-wrap.log
             texlua test/check_boxes.lua headline.log
             texlua test/check_boxes.lua ornament-settings.log
