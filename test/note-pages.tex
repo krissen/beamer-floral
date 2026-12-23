@@ -11,7 +11,11 @@
 \begin{frame}{A pattern}Text.\note{Inside a frame.}\end{frame}
 \florasetup{pattern=none, growth=overlays}
 \begin{frame}{Growth}Text\pause\ more\pause\ more.\end{frame}
+% Flora off around this note only: a counted note page would change it within a
+% frame, which stops the run.
+\floraoff
 \note{After a frame with overlays.}
+\ifdefined\NOFLORA\else\floraon\fi
 \florasetup{growth=off, reuse=all}
 \begin{frame}[allowframebreaks]{Breaks}First.\par\framebreak Second.\note{Inside.}\end{frame}
 \florasetup{reuse=none}

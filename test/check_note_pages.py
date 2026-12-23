@@ -47,6 +47,8 @@ for number, page in enumerate(noted, 1):
         notes.append((number, page))
 if matched < len(slides):
     raise SystemExit(f"slide {matched + 1} changes when the notes are shown")
+if any(page in bare for page in slides):
+    raise SystemExit("a slide has no flora")
 if not notes:
     raise SystemExit("the deck has no note pages")
 flora = [number for number, page in notes if page not in bare]
