@@ -48,4 +48,21 @@
 \begin{frame}{Frame off}\richcontent\end{frame}
 \florathisframe{layout=perimeter}
 \begin{frame}{One framed page}\richcontent\end{frame}
+% 17-28 a frame's own layout and width hold on all its pages: overlays and
+% frame breaks. 17-20 the frame for one frame of a document without it
+\florathisframe{layout=perimeter}
+\begin{frame}{Frame overlay}Text\pause\ more\end{frame}
+\florathisframe{layout=perimeter}
+\begin{frame}[allowframebreaks]{Frame breaks}Text\par\framebreak more\end{frame}
+\florasetup{layout=perimeter}
+% 21-24 a frame without the frame of the document
+\florathisframe{layout=surround}
+\begin{frame}{Unframed overlay}Text\pause\ more\end{frame}
+\florathisframe{layout=surround}
+\begin{frame}[allowframebreaks]{Unframed breaks}Text\par\framebreak more\end{frame}
+% 25-28 a width for one frame
+\florathisframe{perimeterwidth=8}
+\begin{frame}{Frame width overlay}Text\pause\ more\end{frame}
+\florathisframe{perimeterwidth=8}
+\begin{frame}[allowframebreaks]{Frame width breaks}Text\par\framebreak more\end{frame}
 \end{document}

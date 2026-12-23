@@ -5,9 +5,10 @@ Usage: check_page_frame.py page-frame.pdf page-frame.log page-frame-stock.log
 On every framed page of test/page-frame.tex the band must be painted along all
 four sides, the gap between it and the text must be empty, and every word, the
 headline's included, must lie inside the gap. Pages with a layout of their own
-must have the document's margins and headline back. The Floral theme leaves the
-band free, so its log has no warning; test/page-frame-stock.tex must warn of
-its footline and of the band that is narrowed on frame 2.
+must have the document's margins and headline back, and a frame's own layout and
+width hold on all its pages. The Floral theme leaves the band free, so its log
+has no warning; test/page-frame-stock.tex must warn of its footline and of
+the band that is narrowed on frame 2.
 """
 import re
 import subprocess
@@ -26,7 +27,11 @@ FRAMED = {n: (12.0, 0.2, True, True) for n in (5, 9, 10, 14, 16)}
 FRAMED |= {1: (12.0, 0.2, True, False), 2: (12.0, 0.2, True, False), 8: (12.0, 0.2, True, False),
            3: (12.0, 0.08, True, True), 4: (12.0, 0.2, True, True),
            6: (12.0, 0.2, False, True), 7: (8.0, 0.2, True, True)}
-UNFRAMED = {11: 25.0, 12: None, 13: None, 15: 25.0}  # left margin in mm of the text, where checked
+FRAMED |= {n: (12.0, 0.2, True, True) for n in range(17, 21)}
+FRAMED |= {n: (8.0, 0.2, True, True) for n in range(25, 29)}
+UNFRAMED = {11: 25.0, 12: None, 13: None, 15: 25.0,  # left margin in mm of the text, where checked
+            21: 25.0, 22: 25.0, 23: 25.0, 24: 25.0}
+SURROUND = range(21, 25)  # the pattern fills the page, not only a band
 errors = []
 
 with tempfile.TemporaryDirectory() as directory:
@@ -84,8 +89,14 @@ for page, (band, ink, clear, headline) in sorted(FRAMED.items()):
     top = min((w for w in found), key=lambda w: w[1], default=None)
     if headline and top and top[4] != "First":
         errors.append(f"page {page}: the headline is not the first line inside the band")
+    if page not in (1, 2):
+        left = min((w[0] for w in found if not (headline and w == top)), default=0)
+        if abs(left - band - GAP) > 0.6:
+            errors.append(f"page {page}: the text starts at {left:.1f} mm, expected {band + GAP} mm")
 for page, left in sorted(UNFRAMED.items()):
     found = words(page)
+    if page in SURROUND and share(page, 100, 40, 150, 70) < 0.1:
+        errors.append(f"page {page}: the pattern does not fill the page")
     if page != 12 and not any(w[4] == "First" and w[1] < 5 for w in found):
         errors.append(f"page {page}: the headline is not at the top of the paper")
     title = [w for w in found if w[4] in ("Unframed", "Frame")]
