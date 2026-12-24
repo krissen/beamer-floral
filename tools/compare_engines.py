@@ -24,6 +24,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from run_group import run_group
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -37,8 +39,8 @@ def build(engine, document, directory, timeout):
                f"-outdir={directory}", str(document)]
     try:
         with (directory / "build.txt").open("w") as output:
-            result = subprocess.run(command, cwd=ROOT, env=env, stdout=output,
-                                    stderr=subprocess.STDOUT, timeout=timeout, check=False)
+            result = run_group(command, cwd=ROOT, env=env, stdout=output,
+                               stderr=subprocess.STDOUT, timeout=timeout)
     except subprocess.TimeoutExpired:
         return None, f"stopped after {timeout} s"
     pdf = directory / f"{document.stem}.pdf"
