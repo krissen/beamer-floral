@@ -126,7 +126,7 @@ local function compare(lines,log,all)
   local class=classes(lines)
   local frames=0
   for n in pairs(class) do frames=math.max(frames,n) end
-  if frames<17 then fail('FAIL %s: %d frames, expected 17',log,frames) end
+  if frames<19 then fail('FAIL %s: %d frames, expected 19',log,frames) end
   for n=1,frames do
     if all and not class[n].reused then fail('FAIL %s frame %d: not reused',log,n) end
     local r

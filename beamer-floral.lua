@@ -129,9 +129,12 @@ end
 -- only through the ink that bounds it from below and any line across its
 -- ceiling, so more lines leave a frame a subset of the room fewer lines
 -- leave it: the merged mark is the worse of the two, the smaller one, then
--- the lower one, and a frame either set leaves without a mark has none. nil
--- stands for no lines seen yet.
-local function merge_marks(a,b)
+-- the lower one, and a frame either set leaves without a mark has none. The
+-- one exception is the corner bloom: a mark that fewer lines let down onto
+-- it is left out, though more lines may hold it smaller and higher, clear of
+-- it. keep says that b lost a mark that way: a's marks that b lacks stay.
+-- nil stands for no lines seen yet.
+local function merge_marks(a,b,keep)
   if a==nil then return copy(b) end
   if b==nil then return copy(a) end
   local other={}
@@ -142,7 +145,7 @@ local function merge_marks(a,b)
     if o then
       local worse=o.size<m.size or (o.size==m.size and o.y+o.size/2<m.y+m.size/2)
       out[#out+1]=copy(worse and o or m)
-    end
+    elseif keep then out[#out+1]=copy(m) end
   end
   return out
 end
@@ -449,7 +452,8 @@ function M.prepare(spec)
   -- run the overlays' lines and body tops are merged as an adaptive frame's
   -- are, and every overlay shows the marks of them all once the frame has
   -- converged; a compile after an edit shows the worse of the old and the
-  -- new marks and asks for the rerun that settles them.
+  -- new marks (the old one where the page's own lines lose it to the corner
+  -- bloom) and asks for the rerun that settles them.
   M.mark_geometry=nil
   if M.frame.reuse then
     local h=observed.frametitle and observed.frametitle_height
@@ -468,8 +472,8 @@ function M.prepare(spec)
     -- left_out: the shown marks lack one for the corner bloom, as merged.
     local marks,left_out=entry.marks,entry.left_out
     if valid and cached.marks then
-      marks=merge_marks(cached.marks,own)
-      left_out=cached.left_out or own_left>0 and #cached.marks>0
+      marks=merge_marks(cached.marks,own,own_left>0)
+      left_out=cached.left_out
     end
     M.mark_geometry={marks=marks,body_top=entry.input.body_top,left_out=left_out}
     observed={lines={},text=observed.text,frametitle=observed.frametitle and true or false,
