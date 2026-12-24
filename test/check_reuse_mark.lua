@@ -94,6 +94,28 @@ if not (reuse_log and adaptive_log) then
   os.exit(2)
 end
 local reuse_lines,adaptive_lines=read(reuse_log),read(adaptive_log)
+-- The pages that say a mark was left out for the corner bloom: the same as
+-- the adaptive build's, each once, and some unless the setting keeps it.
+local function left_out(lines,log)
+  local pages,set,kept={},{},false
+  for _,line in ipairs(lines) do
+    local n=line:match('^flora: page (%d+) running%-head mark left out')
+    if n then
+      if set[n] then fail('FAIL %s: page %s says twice that a mark is left out',log,n) end
+      set[n]=true; pages[#pages+1]=n
+    end
+    if line=='bf test: mark_over_bloom' then kept=true end
+  end
+  if kept and #pages>0 then fail('FAIL %s: a mark left out although mark_over_bloom keeps it',log) end
+  if not kept and #pages==0 then fail('FAIL %s: no page says a mark is left out',log) end
+  return table.concat(pages,' ')
+end
+local bloom=left_out(adaptive_lines,adaptive_log)
+local function same_bloom(lines,log)
+  local got=left_out(lines,log)
+  if got~=bloom then fail('FAIL %s: marks left out on pages [%s], adaptive [%s]',log,got,bloom) end
+end
+same_bloom(reuse_lines,reuse_log)
 local adaptive=painted_marks(adaptive_lines)
 -- Each frame's marks in `lines` against the adaptive build's: a reused
 -- frame's as its pages log them, any other frame's as painted. `all`: every
@@ -104,7 +126,7 @@ local function compare(lines,log,all)
   local class=classes(lines)
   local frames=0
   for n in pairs(class) do frames=math.max(frames,n) end
-  if frames<16 then fail('FAIL %s: %d frames, expected 16',log,frames) end
+  if frames<19 then fail('FAIL %s: %d frames, expected 19',log,frames) end
   for n=1,frames do
     if all and not class[n].reused then fail('FAIL %s frame %d: not reused',log,n) end
     local r
@@ -207,7 +229,9 @@ if stock_log then
   if not any then fail('FAIL %s: no reused page logged its marks',stock_log) end
 end
 if content_log then
-  local content_class=compare(read(content_log),content_log,false)
+  local content_lines=read(content_log)
+  same_bloom(content_lines,content_log)
+  local content_class=compare(content_lines,content_log,false)
   local adaptive_frames=0
   for n,c in pairs(content_class) do
     if c.reused ~= (c.class=='content') then fail('FAIL %s frame %d: class %s reused %s',content_log,n,c.class,tostring(c.reused)) end

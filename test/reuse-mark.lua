@@ -38,6 +38,8 @@ P.stroke=function(pt,cmds,rgb,w,a,...)
 end
 local prepare=beamer_floral.prepare
 beamer_floral.prepare=function(spec)
+  local tune=spec.tune and spec.tune.gesture
+  if tune and (tune.mark_over_bloom or 0)>0 then texio.write_nl('log','bf test: mark_over_bloom') end
   for _,r in ipairs(spec.reserve or {}) do
     texio.write_nl('log',string.format('bf reserve: frame %d %.3f %.3f %.3f %.3f',beamer_floral.count,r[1],r[2],r[3],r[4]))
   end

@@ -129,9 +129,12 @@ end
 -- only through the ink that bounds it from below and any line across its
 -- ceiling, so more lines leave a frame a subset of the room fewer lines
 -- leave it: the merged mark is the worse of the two, the smaller one, then
--- the lower one, and a frame either set leaves without a mark has none. nil
--- stands for no lines seen yet.
-local function merge_marks(a,b)
+-- the lower one, and a frame either set leaves without a mark has none. The
+-- one exception is the corner bloom: a mark that fewer lines let down onto
+-- it is left out, though more lines may hold it smaller and higher, clear of
+-- it. keep says that b lost a mark that way: a's marks that b lacks stay.
+-- nil stands for no lines seen yet.
+local function merge_marks(a,b,keep)
   if a==nil then return copy(b) end
   if b==nil then return copy(a) end
   local other={}
@@ -142,7 +145,7 @@ local function merge_marks(a,b)
     if o then
       local worse=o.size<m.size or (o.size==m.size and o.y+o.size/2<m.y+m.size/2)
       out[#out+1]=copy(worse and o or m)
-    end
+    elseif keep then out[#out+1]=copy(m) end
   end
   return out
 end
@@ -175,6 +178,7 @@ local function encode(entries)
           out[#out+1]=table.concat(row,'\t')
         end
       end
+      if e.left_out then out[#out+1]='B\t'..id end
     end
   end
   return table.concat(out,'\n')..'\n'
@@ -193,6 +197,7 @@ local function decode(data)
       elseif p[1]=='K' then
         local n=assert(tonumber(p[3])); assert(n>=0 and n%1==0 and n<1e4)
         local e=assert(entries[id]); e.marks={}; e.mark_count=n
+      elseif p[1]=='B' then assert(entries[id]).left_out=true
       elseif p[1]=='M' then
         local e=assert(entries[id]); local list=assert(e.marks,'mark before its count')
         local function number(i) local n=assert(tonumber(p[i])); assert(n==n and math.abs(n)<1e12); return n end
@@ -447,7 +452,8 @@ function M.prepare(spec)
   -- run the overlays' lines and body tops are merged as an adaptive frame's
   -- are, and every overlay shows the marks of them all once the frame has
   -- converged; a compile after an edit shows the worse of the old and the
-  -- new marks and asks for the rerun that settles them.
+  -- new marks (the old one where the page's own lines lose it to the corner
+  -- bloom) and asks for the rerun that settles them.
   M.mark_geometry=nil
   if M.frame.reuse then
     local h=observed.frametitle and observed.frametitle_height
@@ -458,12 +464,18 @@ function M.prepare(spec)
     reused_geometry(page)
     local body_top
     if page.body_top then body_top=observed.body_top or page.body_top; page.body_top=body_top end
-    local own,lines=mark_layout(page):place(observed.lines or {})
+    local own,lines,own_left=mark_layout(page):place(observed.lines or {})
     entry.input=merge(entry.input,{lines=lines,body_top=body_top})
     if page.body_top then page.body_top=entry.input.body_top end
-    entry.marks=(mark_layout(page):place(entry.input.lines))
-    local marks=valid and cached.marks and merge_marks(cached.marks,own) or entry.marks
-    M.mark_geometry={marks=marks,body_top=entry.input.body_top}
+    local all,_,all_left=mark_layout(page):place(entry.input.lines)
+    entry.marks,entry.left_out=all,all_left>0
+    -- left_out: the shown marks lack one for the corner bloom, as merged.
+    local marks,left_out=entry.marks,entry.left_out
+    if valid and cached.marks then
+      marks=merge_marks(cached.marks,own,own_left>0)
+      left_out=cached.left_out
+    end
+    M.mark_geometry={marks=marks,body_top=entry.input.body_top,left_out=left_out}
     observed={lines={},text=observed.text,frametitle=observed.frametitle and true or false,
       frametitle_height=rounded}
   end
@@ -701,7 +713,12 @@ end
 
 -- A reused drawing is one PDF object per class, title state, settings and
 -- page geometry.
-function M.render_reused(spec)
+function M.render_reused(spec,a)
+  -- The engine says this for the pages it places marks on; it does not for
+  -- these, whose spec holds the whole text block instead of the page's lines.
+  if M.mark_geometry and M.mark_geometry.left_out then
+    texio.write_nl('log',string.format('flora: page %d %s',a.page,require('flora.compose').MARK_LEFT_OUT))
+  end
   M.reused=M.reused or {}
   local key=Serial.encode(spec)
   local reused=M.reused[key]

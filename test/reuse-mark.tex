@@ -33,7 +33,7 @@
 \floraclearreserve
 \begin{frame}{A short title again}Body text on the frame.\end{frame}
 \florareserve{0pt}{\the\dimexpr\paperheight-1.2cm\relax}{\the\dimexpr 3cm\relax}{\the\paperheight}
-\begin{frame}Untitled: the mark moves down under the reserved corner.\end{frame}
+\begin{frame}Untitled: the mark would sit on the corner bloom, so it is left out.\end{frame}
 \floraclearreserve
 \florareserve{\the\dimexpr 5cm\relax}{\the\dimexpr\paperheight-2cm\relax}{\the\dimexpr 6cm\relax}{\the\paperheight}
 \begin{frame}{A reserve across the rule}Body text.\end{frame}
@@ -43,4 +43,18 @@
 \setbeamertemplate{section page}[floral]
 \section{Second}
 \begin{frame}{After the floral section page}Body text.\end{frame}
+\florareserve{0pt}{\the\dimexpr\paperheight-1.2cm\relax}{\the\dimexpr 3cm\relax}{\the\paperheight}
+\begin{frame}Untitled and paused\pause\ under the reserved corner.\end{frame}
+\floraclearreserve
+% Overlays whose own lines would push the mark onto the corner bloom, where the
+% frame's merged lines do not: first a smaller mark that fits above them, then
+% no room at all beside a second, centred mark.
+\florareserve{0pt}{\the\dimexpr\paperheight-16pt\relax}{\the\dimexpr 3cm\relax}{\the\paperheight}
+\florathisframe{header=body}
+\begin{frame}[t]\vspace*{5mm}\only<1>{\vspace*{3cm}Low text}\only<2>{An upper line}\only<3>{\vspace*{3cm}Low text}\end{frame}
+\floraclearreserve
+\florareserve{0pt}{\the\dimexpr\paperheight-1.2cm\relax}{\the\dimexpr 3cm\relax}{\the\paperheight}
+\florathisframe{layout=centered}
+\begin{frame}[t]\only<1>{\vspace*{3cm}Low text}\only<2>{A first line at the top}\end{frame}
+\floraclearreserve
 \end{document}
